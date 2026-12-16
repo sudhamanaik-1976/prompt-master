@@ -4,7 +4,7 @@ Turns a rough prompt into a clear one, with a role, task, context, constraints a
 
 ## In Claude chat
 
-Open **[copy-paste-prompt.md](copy-paste-prompt.md)**, copy the block into [Claude](https://claude.ai), and add your rough prompt at the end. Claude replies with the improved version. There is nothing to install.
+Open **[copy-paste-prompt.md](copy-paste-prompt.md)**, paste the block into [Claude](https://claude.ai) and send it. Then type your rough prompt, and Claude replies with the improved version. There is nothing to install.
 
 ## In Claude Code
 
