@@ -14,7 +14,7 @@ Add it once, and it works in all your chats.
 prompt master: my team keeps missing deadlines, what do i do
 ```
 
-Claude asks a few questions if it needs to. Answer like `1a, 2c`, or say `skip`.
+Claude asks a few questions if it needs to. Answer like `1a, 2c`, or say `skip`. Then it asks whether you want to see the improved prompt or run it right away.
 
 Skills need code execution turned on in Claude's settings, under **Capabilities**. On a work account, your admin may control this.
 
