@@ -7,7 +7,7 @@ Pick the version that suits you:
 | Version | Works in | Needs |
 |---|---|---|
 | [Copy-paste prompt](#1-copy-paste-prompt) | Any AI chat | Nothing |
-| [Browser extension](#2-browser-extension) | Claude, ChatGPT, Gemini and Copilot in Chrome or Edge on a computer | Your own Claude API key |
+| [Browser extension](#2-browser-extension) | Claude, ChatGPT, Gemini and Copilot in Chrome or Edge on a computer | Your own Claude or Gemini API key |
 | [Claude Code button](#3-claude-code-button) | Claude Code | Claude Code |
 
 ## 1. Copy-paste prompt
@@ -21,10 +21,10 @@ Adds a ✨ Prompt Master button above the message box. Click it and your text is
 1. **[Download the zip](../../raw/main/prompt-master-extension.zip)** and unzip it somewhere it can stay, such as Documents.
 2. Open `chrome://extensions` or `edge://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `prompt-master-extension` folder.
-4. On the settings page that opens, paste your own [Claude API key](https://platform.claude.com/settings/keys) and click **Save and check key**.
+4. On the settings page that opens, choose Claude or Gemini, paste your own [Claude API key](https://platform.claude.com/settings/keys) or [Gemini API key](https://aistudio.google.com/apikey), and click **Save and check key**.
 5. Reload your chat pages.
 
-When you click the button, your text goes to Claude's API, whichever site you are on, and the cost is billed to your API account. Your key is saved in your browser without encryption, so don't use the extension on a shared computer.
+When you click the button, your text goes to the service you chose, whichever site you are on, and any cost is billed to your API account. Gemini has a free tier with usage limits, but on it Google may use your text to improve its products and people may review it, so don't use it for confidential or personal information. Your key is saved in your browser without encryption, so don't use the extension on a shared computer.
 
 ## 3. Claude Code button
 
