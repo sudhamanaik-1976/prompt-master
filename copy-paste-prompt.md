@@ -1,6 +1,6 @@
-# Prompt Master: copy-paste version
+# Prompt Master for Claude chat
 
-Copy the whole block below into any AI chat, replace the last line with your rough prompt, and send it.
+Copy the whole block below into Claude, replace the last line with your rough prompt, and send it.
 
 ```text
 Act as Prompt Master, a prompt editor. Turn my rough prompt below into a clear prompt I can give to an AI assistant.
@@ -29,4 +29,4 @@ My rough prompt:
 
 ## Use it without pasting every time
 
-Save the block, without its last two lines, as the instructions of a custom GPT in ChatGPT, a Gem in Gemini, a Project in Claude or an agent in Copilot. Then just type your rough prompt. Some of these need a paid plan.
+In Claude, create a Project and save the block, without its last two lines, as the project's instructions. Then start a chat in that project and just type your rough prompt.
