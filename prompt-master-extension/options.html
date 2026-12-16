@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Prompt Master settings</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 36rem; margin: 3rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 1.5rem; }
+  label { display: block; font-weight: 600; margin: 1.5rem 0 .35rem; }
+  input, select { font: inherit; width: 100%; box-sizing: border-box; padding: .55rem .7rem; }
+  .row { display: flex; gap: .6rem; margin-top: 1.25rem; }
+  button { font: inherit; padding: .5rem 1rem; cursor: pointer; }
+  #status { min-height: 1.5rem; margin-top: 1rem; }
+  small { display: block; margin-top: .35rem; opacity: .75; }
+</style>
+<h1>Prompt Master settings</h1>
+<p>Prompt Master needs a Claude API key to rewrite prompts. You can create one in the
+  <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">Claude Console</a>.
+  API use is billed there, separately from a Claude chat plan.</p>
+<form id="form">
+  <label for="key">Claude API key</label>
+  <input id="key" type="password" autocomplete="off" spellcheck="false">
+  <small>Saved on this computer only, without encryption. It is sent only to Claude's API. Don't use Prompt Master on a shared computer.</small>
+  <label for="model">Model</label>
+  <select id="model">
+    <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (recommended)</option>
+    <option value="claude-haiku-5-5">Claude Haiku 5.5 (cheapest)</option>
+    <option value="claude-opus-5-5">Claude Opus 5.5 (strongest, costs more)</option>
+  </select>
+  <div class="row">
+    <button type="submit">Save and check key</button>
+    <button type="button" id="remove">Remove key</button>
+  </div>
+</form>
+<p id="status" role="status"></p>
+<p><small>When you click the Prompt Master button, the text in the message box and your answers to its questions go to Claude's API. Nothing is sent before you click, and nothing goes anywhere else.</small></p>
+<script src="options.js"></script>
+</html>
