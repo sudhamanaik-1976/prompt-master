@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Prompt Master",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Rewrites your rough prompt into a clear one, right in the message box. It never sends.",
   "minimum_chrome_version": "120",
   "icons": {
@@ -24,7 +24,8 @@
     "storage"
   ],
   "host_permissions": [
-    "https://api.anthropic.com/*"
+    "https://api.anthropic.com/*",
+    "https://generativelanguage.googleapis.com/*"
   ],
   "content_scripts": [
     {

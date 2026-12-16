@@ -137,7 +137,7 @@
     if (mine !== run) return;
 
     if (result?.kind === 'no-key') {
-      return note('Add your Claude API key first.', button('Open settings', () => chrome.runtime.sendMessage({ type: 'settings' }), true));
+      return note('Add your API key first.', button('Open settings', () => chrome.runtime.sendMessage({ type: 'settings' }), true));
     }
     if (result?.kind === 'questions') return questions(original, result.questions);
     if (result?.kind === 'prompt') return finish(original, result.text);

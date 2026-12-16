@@ -1,71 +1,57 @@
-import { SCHEMA, SYSTEM, buildRequest, parseReply, problem } from './rewrite.js';
+import { buildRequest, parseReply, problem } from './rewrite.js';
+import { providerOf } from './providers.js';
 
-const API = 'https://api.anthropic.com/v1';
-export const DEFAULT_MODEL = 'claude-sonnet-5-5';
-
-// Web pages' content scripts may not read the stored key.
+// Web pages' content scripts may not read the stored keys.
 const locked = chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
-
-const headers = key => ({
-  'content-type': 'application/json',
-  'x-api-key': key,
-  'anthropic-version': '2026-10-21',
-  'anthropic-dangerous-direct-browser-access': 'true',
-});
-
-async function explain(response) {
-  let message = '';
-  try { message = (await response.json()).error?.message ?? ''; } catch { /* not JSON */ }
-
-  if (/credit balance/i.test(message) || response.status === 402) return 'Your Claude API account has no credit left.';
-  if (response.status === 401) return 'Claude did not accept the API key. Check it in settings.';
-  if (response.status === 403 || response.status === 404) return 'Your API key cannot use the chosen model. Pick another in settings.';
-  if (response.status === 429) return 'Too many requests, or your spending limit is reached. Try again in a minute.';
-  if (response.status >= 500) return 'Claude is busy right now. Try again in a minute.';
-  return `Claude refused the request (error ${response.status}).`;
-}
 
 class Failure extends Error {}
 
-async function ask(key, model, prompt) {
+async function call(provider, url, options, timeout) {
   let response;
   try {
-    response = await fetch(`${API}/messages`, {
-      method: 'POST',
-      headers: headers(key),
-      // Chrome stops a background script whose request takes over 30 seconds.
-      signal: AbortSignal.timeout(28000),
-      body: JSON.stringify({
-        model,
-        max_tokens: 8000,
-        system: SYSTEM,
-        messages: [{ role: 'user', content: prompt }],
-        output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-      }),
-    });
+    response = await fetch(url, { ...options, signal: AbortSignal.timeout(timeout) });
   } catch (error) {
-    throw new Failure(error.name === 'TimeoutError' ? 'Claude took too long to answer.' : 'Could not reach Claude. Check your internet connection.');
+    throw new Failure(error.name === 'TimeoutError'
+      ? `${provider.name} took too long to answer.`
+      : `Could not reach ${provider.name}. Check your internet connection.`);
   }
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    // Google sometimes wraps its error in a list.
+    const error = (Array.isArray(body) ? body[0] : body)?.error ?? {};
+    throw new Failure(provider.explain(response.status, error));
+  }
+  return body ?? {};
+}
 
-  if (!response.ok) throw new Failure(await explain(response));
+async function ask(provider, key, model, prompt) {
+  // Chrome stops a background script whose request takes over 30 seconds.
+  const body = await call(provider, provider.url, {
+    method: 'POST',
+    headers: provider.headers(key),
+    body: JSON.stringify(provider.body(model, prompt)),
+  }, 28000);
 
-  const reply = await response.json();
-  if (reply.stop_reason === 'refusal') throw new Failure('Claude declined to rewrite this prompt.');
-  if (reply.stop_reason === 'max_tokens') throw new Failure('The prompt is too long to rewrite.');
-
-  return (reply.content ?? []).filter(b => b.type === 'text').map(b => b.text).join('');
+  const reply = provider.read(body);
+  if (reply.declined) throw new Failure(`${provider.name} declined to rewrite this prompt.`);
+  if (reply.cut) throw new Failure('The prompt is too long to rewrite.');
+  if (reply.failed) throw new Failure(`${provider.name} could not finish the rewrite. Try again in a minute.`);
+  return reply.text;
 }
 
 async function rewrite(original, answers) {
   await locked;
-  const { apiKey, model = DEFAULT_MODEL } = await chrome.storage.local.get(['apiKey', 'model']);
-  if (!apiKey) return { kind: 'no-key' };
+  const saved = await chrome.storage.local.get(null);
+  const provider = providerOf(saved.provider);
+  const key = saved[provider.keyName];
+  const model = saved[provider.modelName] ?? provider.models[0].id;
+  if (!key) return { kind: 'no-key' };
 
   const source = [original, ...(answers ?? []).map(a => a.answer)].join('\n');
   let fix = '';
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const parsed = parseReply(await ask(apiKey, model, buildRequest(original, answers, fix)), answers === null);
+    const parsed = parseReply(await ask(provider, key, model, buildRequest(original, answers, fix)), answers === null);
     if (parsed.kind === 'questions') return parsed;
     fix = parsed.kind === 'bad' ? parsed.why : problem(parsed.text, source, original);
     if (!fix) return parsed;
@@ -73,6 +59,15 @@ async function rewrite(original, answers) {
 
   return { kind: 'bad', why: `The rewrite broke a rule twice: ${fix}` };
 }
+
+// Free: lists models, writes nothing.
+async function check(providerId, key) {
+  const provider = providerOf(providerId);
+  await call(provider, provider.checkUrl, { headers: provider.headers(key) }, 15000);
+  return { ok: true };
+}
+
+const why = error => (error instanceof Failure ? error.message : 'Something went wrong.');
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id) return;
@@ -87,20 +82,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       try {
         sendResponse(await rewrite(message.original, message.answers));
       } catch (error) {
-        sendResponse({ kind: 'bad', why: error instanceof Failure ? error.message : 'Something went wrong.' });
+        sendResponse({ kind: 'bad', why: why(error) });
       }
     })();
     return true;
   }
 
-  // Free check: lists models, writes nothing.
   if (message.type === 'check') {
     (async () => {
       try {
-        const response = await fetch(`${API}/models?limit=1`, { headers: headers(message.key), signal: AbortSignal.timeout(15000) });
-        sendResponse(response.ok ? { ok: true } : { ok: false, why: await explain(response) });
-      } catch {
-        sendResponse({ ok: false, why: 'Could not reach Claude. Check your internet connection.' });
+        sendResponse(await check(message.provider, message.key));
+      } catch (error) {
+        sendResponse({ ok: false, why: why(error) });
       }
     })();
     return true;
