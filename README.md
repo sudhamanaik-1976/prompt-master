@@ -1,10 +1,24 @@
 # Prompt Master for Claude
 
-Turns a rough prompt into a clear one, with a role, task, context, constraints and output format. It asks up to 3 short questions if something important is missing, marks gaps with [square brackets], and never does the task or sends anything for you.
+Turns a rough prompt into a clear one, with a role, task, context, constraints and output format. It asks up to 3 short questions if something important is missing, marks gaps with [square brackets], and only improves the prompt: nothing is run or sent until you say so.
 
 ## In Claude chat
 
-Open **[copy-paste-prompt.md](copy-paste-prompt.md)**, paste the block into [Claude](https://claude.ai) and send it. Then type your rough prompt, and Claude replies with the improved version. There is nothing to install.
+Add it once, and it works in all your chats.
+
+1. **[Download the skill](https://github.com/sudhamanaik-1976/prompt-master/raw/main/prompt-master-skill.zip)**. Don't unzip it.
+2. In Claude, open **Plugins** in the sidebar, then choose **Add** > **Upload plugin** and pick the file. If your sidebar says **Customize** instead, go to **Customize** > **Skills** > **+** > **Create skill** > **Upload a skill**.
+3. Start a new chat and type `prompt master:` followed by your rough prompt.
+
+```text
+prompt master: my team keeps missing deadlines, what do i do
+```
+
+Claude asks a few questions if it needs to. Answer like `1a, 2c`, or say `skip`.
+
+Skills need code execution turned on in Claude's settings, under **Capabilities**. On a work account, your admin may control this.
+
+**Don't want to install anything?** Use the [copy-paste prompt](copy-paste-prompt.md) instead. It works only in the chat you paste it into.
 
 ## In Claude Code
 
