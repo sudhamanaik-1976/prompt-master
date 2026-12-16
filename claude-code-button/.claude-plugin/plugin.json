@@ -1,0 +1,7 @@
+{
+  "name": "prompt-master-button",
+  "version": "0.1.0",
+  "description": "Prompt Master: a button above the message box that rewrites your rough prompt and puts it back for you to edit. It never sends.",
+  "types": "./types/index.d.ts",
+  "license": "MIT"
+}
