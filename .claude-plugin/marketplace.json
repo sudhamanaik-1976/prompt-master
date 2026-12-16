@@ -1,0 +1,11 @@
+{
+  "name": "prompt-master",
+  "owner": { "name": "Prompt Master" },
+  "plugins": [
+    {
+      "name": "prompt-master-button",
+      "source": "./claude-code-button",
+      "description": "A button above the message box that rewrites your rough prompt and puts it back for you to edit. It never sends."
+    }
+  ]
+}
